@@ -1,211 +1,194 @@
 #include <iostream>
 #include <vector>
-#include <algorithm>
-#include <random>
-#include <chrono>
-#include <iomanip>
+#include <cstdlib>
+#include <ctime>
 
 using namespace std;
-using namespace std::chrono;
 
-// ------------------------------
+// Function to generate random numbers
+vector<int> generateData(int n)
+{
+    vector<int> arr(n);
+    for (int i = 0; i < n; i++)
+        arr[i] = rand() % 1000 + 1;  // Generate random numbers from 1 to 1000
+    return arr;
+}
+
 // Bubble Sort
-// ------------------------------
-template <typename T>
-void bubbleSort(vector<T>& arr) {
+void bubbleSort(vector<int>& arr)
+{
     int n = arr.size();
-    for (int i = 0; i < n - 1; i++) {
-        bool swapped = false;
-        for (int j = 0; j < n - i - 1; j++) {
-            if (arr[j] > arr[j + 1]) {
+    for (int i = 0; i < n - 1; i++)
+    {
+        // Compare adjacent elements 
+        for (int j = 0; j < n - i - 1; j++)
+        {
+            if (arr[j] > arr[j + 1])
                 swap(arr[j], arr[j + 1]);
-                swapped = true;
-            }
         }
-        if (!swapped)
-            break;
     }
 }
 
-// ------------------------------
 // Selection Sort
-// ------------------------------
-template <typename T>
-void selectionSort(vector<T>& arr) {
+void selectionSort(vector<int>& arr)
+{
     int n = arr.size();
-
-    for (int i = 0; i < n - 1; i++) {
-        int minIndex = i;
-
-        for (int j = i + 1; j < n; j++) {
+    for (int i = 0; i < n - 1; i++)
+    {
+        int minIndex = i;  // Assume the current element is the minimum
+        for (int j = i + 1; j < n; j++)
+        {
+            // Find the smallest element in the array
             if (arr[j] < arr[minIndex])
                 minIndex = j;
         }
-
-        swap(arr[i], arr[minIndex]);
+        swap(arr[i], arr[minIndex]);  // Place minimum element at the correct position
     }
 }
 
-// ------------------------------
 // Insertion Sort
-// ------------------------------
-template <typename T>
-void insertionSort(vector<T>& arr) {
+void insertionSort(vector<int>& arr)
+{
     int n = arr.size();
-
-    for (int i = 1; i < n; i++) {
-        T key = arr[i];
+    for (int i = 1; i < n; i++)
+    {
+        int key = arr[i];  // Store the current element
         int j = i - 1;
 
-        while (j >= 0 && arr[j] > key) {
+        // Shift elements greater than key one position to the right
+        while (j >= 0 && arr[j] > key)
+        {
             arr[j + 1] = arr[j];
             j--;
         }
-
-        arr[j + 1] = key;
+        arr[j + 1] = key;  // Insert key at its correct position
     }
 }
 
-// ------------------------------
-// Merge Sort
-// ------------------------------
-template <typename T>
-void merge(vector<T>& arr, int left, int mid, int right) {
+// Merge Function
+void merge(vector<int>& arr, int l, int m, int r)
+{
+    vector<int> temp;
+    int i = l, j = m + 1;
 
-    vector<T> temp;
-    int i = left;
-    int j = mid + 1;
-
-    while (i <= mid && j <= right) {
-        if (arr[i] <= arr[j])
+    // Compare elements from both halves and store them in sorted order
+    while (i <= m && j <= r)
+    {
+        if (arr[i] < arr[j])
             temp.push_back(arr[i++]);
         else
             temp.push_back(arr[j++]);
     }
 
-    while (i <= mid)
+    // Copy remaining elements from the left half
+    while (i <= m)
         temp.push_back(arr[i++]);
 
-    while (j <= right)
+    // Copy remaining elements from the right half
+    while (j <= r)
         temp.push_back(arr[j++]);
 
+    // Copy sorted elements back into the original array
     for (int k = 0; k < temp.size(); k++)
-        arr[left + k] = temp[k];
+        arr[l + k] = temp[k];
 }
 
-template <typename T>
-void mergeSortHelper(vector<T>& arr, int left, int right) {
+// Merge Sort
+void mergeSort(vector<int>& arr, int l, int r)
+{
+    if (l < r)
+    {
+        int mid = (l + r) / 2;  // Find the middle position
 
-    if (left >= right)
-        return;
+        // Divide the array into two halves
+        mergeSort(arr, l, mid);
+        mergeSort(arr, mid + 1, r);
 
-    int mid = (left + right) / 2;
-
-    mergeSortHelper(arr, left, mid);
-    mergeSortHelper(arr, mid + 1, right);
-
-    merge(arr, left, mid, right);
+        // Merge both sorted halves
+        merge(arr, l, mid, r);
+    }
 }
 
-template <typename T>
-void mergeSort(vector<T>& arr) {
-    mergeSortHelper(arr, 0, arr.size() - 1);
-}
-
-// ------------------------------
 // Quick Sort
-// ------------------------------
-template <typename T>
-int partition(vector<T>& arr, int low, int high) {
+int partition(vector<int>& arr, int low, int high)
+{
+    int pivot = arr[high];  // Select the last element as pivot
+    int i = low;
 
-    T pivot = arr[high];
-    int i = low - 1;
-
-    for (int j = low; j < high; j++) {
-
-        if (arr[j] < pivot) {
-            i++;
+    // Move elements smaller than pivot to the left side
+    for (int j = low; j < high; j++)
+    {
+        if (arr[j] < pivot)
+        {
             swap(arr[i], arr[j]);
+            i++;
         }
     }
 
-    swap(arr[i + 1], arr[high]);
-
-    return i + 1;
+    // Place pivot at its correct sorted position
+    swap(arr[i], arr[high]);
+    return i;  // Return the pivot position
 }
 
-template <typename T>
-void quickSortHelper(vector<T>& arr, int low, int high) {
+// Quick Sort
+void quickSort(vector<int>& arr, int low, int high)
+{
+    if (low < high)
+    {
+        int pi = partition(arr, low, high);  // Find the pivot position
 
-    if (low < high) {
-
-        int p = partition(arr, low, high);
-
-        quickSortHelper(arr, low, p - 1);
-        quickSortHelper(arr, p + 1, high);
+        // Sort the left and right parts separately
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
     }
 }
 
-template <typename T>
-void quickSort(vector<T>& arr) {
+int main()
+{
+    srand(time(0));  // Initialize random number generator
 
-    if (!arr.empty())
-        quickSortHelper(arr, 0, arr.size() - 1);
-}
+    int n = 100;  // Number of elements
+    vector<int> original = generateData(n);  // generate random data
+    vector<int> temp;
 
-// ------------------------------
-// Benchmark Function
-// ------------------------------
-template <typename T>
-void benchmark(string name,
-               void (*sortFunction)(vector<T>&),
-               vector<T> data) {
+    clock_t start, end;  // Variables to measure execution time
 
-    auto start = high_resolution_clock::now();
+    cout << "Sorting Time Comparison\n\n";
 
-    sortFunction(data);
+    // Measure Bubble Sort execution time
+    temp = original;
+    start = clock();
+    bubbleSort(temp);
+    end = clock();
+    cout << "Bubble Sort    : " << (double)(end - start) << endl;
 
-    auto stop = high_resolution_clock::now();
+    // Measure Selection Sort execution time
+    temp = original;
+    start = clock();
+    selectionSort(temp);
+    end = clock();
+    cout << "Selection Sort : " << (double)(end - start) << endl;
 
-    auto timeTaken = duration_cast<microseconds>(stop - start);
+    // Measure Insertion Sort execution time
+    temp = original;
+    start = clock();
+    insertionSort(temp);
+    end = clock();
+    cout << "Insertion Sort : " << (double)(end - start) << endl;
 
-    cout << left << setw(18) << name
-         << ": "
-         << setw(8)
-         << timeTaken.count()
-         << " microseconds"
-         << endl;
-}
+    // Measure Merge Sort execution time
+    temp = original;
+    start = clock();
+    mergeSort(temp, 0, n - 1);
+    end = clock();
+    cout << "Merge Sort     : " << (double)(end - start) << endl;
 
-// ------------------------------
-// Main
-// ------------------------------
-int main() {
-
-    const int SIZE = 1000;
-
-    vector<int> numbers(SIZE);
-
-    random_device rd;
-    mt19937 gen(rd());
-    uniform_int_distribution<> dist(1, 10000);
-
-    for (int& x : numbers)
-        x = dist(gen);
-
-    cout << "=========================================\n";
-    cout << "      SORTING ALGORITHM COMPARISON\n";
-    cout << "=========================================\n";
-    cout << "Array Size : " << SIZE << endl;
-    cout << "-----------------------------------------\n\n";
-
-    benchmark<int>("Bubble Sort", bubbleSort<int>, numbers);
-    benchmark<int>("Selection Sort", selectionSort<int>, numbers);
-    benchmark<int>("Insertion Sort", insertionSort<int>, numbers);
-    benchmark<int>("Merge Sort", mergeSort<int>, numbers);
-    benchmark<int>("Quick Sort", quickSort<int>, numbers);
-
-    cout << "\n=========================================\n";
+    // Measure Quick Sort execution time
+    temp = original;
+    start = clock();
+    quickSort(temp, 0, n - 1);
+    end = clock();
+    cout << "Quick Sort     : " << (double)(end - start) << endl;
 
     return 0;
 }
