@@ -4,68 +4,71 @@
 #include <chrono>
 
 using namespace std;
-using namespace chrono;
+using namespace std::chrono;
 
 class Graph
 {
-private:
-    int vertices;
-    vector<vector<int>> graph;
+    int V;
+    vector<vector<int>> adj;
 
 public:
-    Graph(int n)
+
+    // Constructor to initialize the graph with given vertices
+    Graph(int vertices)
     {
-        vertices = n;
-        graph.resize(n);
+        V = vertices;
+        adj.resize(V);
     }
 
-    void insertEdge(int a, int b)
+    // Add an undirected edge between two vertices
+    void addEdge(int u, int v)
     {
-        graph[a].push_back(b);
-        graph[b].push_back(a);
+        adj[u].push_back(v);
+        adj[v].push_back(u);
     }
 
-    void performDFS(int current, vector<bool>& marked)
+    // Recursive function to perform Depth First Search
+    void DFSUtil(int v, vector<bool> &visited)
     {
-        marked[current] = true;
-        cout << current << " ";
+        visited[v] = true; // Mark the current vertex as visited
+        cout << v << " "; 
 
-        for (int next : graph[current])
+        // Visit all unvisited neighboring vertices
+        for (int neighbor : adj[v])
         {
-            if (!marked[next])
+            if (!visited[neighbor])
             {
-                performDFS(next, marked);
+                DFSUtil(neighbor, visited); // Recursively visit the neighbor
             }
         }
     }
 
-    void runDFS(int source)
+    void DFS(int start)
     {
-        vector<bool> marked(vertices, false);
-        performDFS(source, marked);
+        vector<bool> visited(V, false); // Track visited vertices
+        DFSUtil(start, visited);
     }
 
-    void runBFS(int source)
+    void BFS(int start)
     {
-        vector<bool> marked(vertices, false);
-        queue<int> nodes;
+        vector<bool> visited(V, false); // Track visited vertices
+        queue<int> q; 
 
-        marked[source] = true;
-        nodes.push(source);
+        visited[start] = true; // Mark starting vertex as visited
+        q.push(start); 
 
-        while (!nodes.empty())
+        while (!q.empty())
         {
-            int current = nodes.front();
-            nodes.pop();
+            int node = q.front(); // Get the first vertex from the queue
+            q.pop(); 
+            cout << node << " "; // Print the current vertex
 
-            cout << current << " ";
-
-            for (int next : graph[current])
+            for (int neighbor : adj[node])
             {
-                if (!marked[next])
+                if (!visited[neighbor])
                 {
-                    marked[next] = true;
-                    nodes.push(next);
+                    visited[neighbor] = true; // Mark neighbor as visited
+                    q.push(neighbor); // Add neighbor to the queue
                 }
             }
         }
@@ -74,55 +77,60 @@ public:
 
 int main()
 {
-    int vertices, edges;
+    int V, E;
 
     cout << "Enter number of vertices: ";
-    cin >> vertices;
+    cin >> V;
 
-    Graph g(vertices);
+    Graph g(V); // Create graph with the given number of vertices
 
     cout << "Enter number of edges: ";
-    cin >> edges;
+    cin >> E;
 
     cout << "Enter edges (u v): ";
 
-    for (int i = 0; i < edges; ++i)
+    // Read edges and add them to the graph
+    for (int i = 0; i < E; i++)
     {
-        int from, to;
-        cin >> from >> to;
+        int u, v;
+        cin >> u >> v;
 
-        g.insertEdge(from, to);
+        g.addEdge(u, v);
     }
 
-    int source;
-    cout << "Enter starting vertex: ";
-    cin >> source;
+    int start;
 
-    // DFS timing
-    auto dfsBegin = high_resolution_clock::now();
+    cout << "Enter starting vertex: ";
+    cin >> start;
+
+    // Start measuring DFS execution time
+    auto startDFS = high_resolution_clock::now();
 
     cout << "\nDFS Traversal: ";
-    g.runDFS(source);
+    g.DFS(start);
 
-    auto dfsEnd = high_resolution_clock::now();
+    auto endDFS = high_resolution_clock::now();
 
-    auto dfsDuration =
-        duration_cast<nanoseconds>(dfsEnd - dfsBegin);
+    // Calculate DFS execution time in nanoseconds
+    auto dfsTime =
+        duration_cast<nanoseconds>(endDFS - startDFS);
 
-    // BFS timing
-    auto bfsBegin = high_resolution_clock::now();
+    // Start measuring BFS execution time
+    auto startBFS = high_resolution_clock::now();
 
     cout << "\nBFS Traversal: ";
-    g.runBFS(source);
+    g.BFS(start);
 
-    auto bfsEnd = high_resolution_clock::now();
+    auto endBFS = high_resolution_clock::now();
 
-    auto bfsDuration =
-        duration_cast<nanoseconds>(bfsEnd - bfsBegin);
+    // Calculate BFS execution time in nanoseconds
+    auto bfsTime =
+        duration_cast<nanoseconds>(endBFS - startBFS);
 
+    // Display execution times of both traversals
     cout << "\n\nExecution Time:";
-    cout << "\nDFS: " << dfsDuration.count() << " ns";
-    cout << "\nBFS: " << bfsDuration.count() << " ns";
+    cout << "\nDFS: " << dfsTime.count() << " ns";
+    cout << "\nBFS: " << bfsTime.count() << " ns";
 
     return 0;
 }
